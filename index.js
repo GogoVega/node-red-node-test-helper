@@ -139,6 +139,7 @@ class NodeTestHelper extends EventEmitter {
                 this._redNodes = require(path.join(prefix, '@node-red/runtime/lib/nodes'));
                 this._context = require(path.join(prefix, '@node-red/runtime/lib/nodes/context'));
                 this._comms = require(path.join(prefix, '@node-red/editor-api/lib/editor/comms'));
+                this._registry = require(path.join(prefix, '@node-red/registry/lib/registry'));
                 this._registryUtil = require(path.join(prefix, '@node-red/registry/lib/util'));
                 this.credentials = require(path.join(prefix, '@node-red/runtime/lib/nodes/credentials'));
                 // proxy the methods on Node.prototype to both be Sinon spies and asynchronously emit
@@ -155,6 +156,8 @@ class NodeTestHelper extends EventEmitter {
 
                 // To store Plugin definitions
                 this._plugins = {};
+                // To store module info
+                this._moduleList = [];
             }
         } catch (ignored) {
             console.log(ignored);
@@ -319,6 +322,13 @@ class NodeTestHelper extends EventEmitter {
                 }
             }
         });
+
+        if (this._moduleList) {
+            for (const module of this._moduleList) {
+                this._registry.addModule(module);
+            }
+        }
+
         try {
             await Promise.all(initPromises);
             await redNodes.loadFlows();
@@ -340,6 +350,19 @@ class NodeTestHelper extends EventEmitter {
         // internal API
         this._context.clean({allNodes:[]});
         return this._redNodes.stopFlows()
+    }
+
+    addModule(module) {
+        this._moduleList = this._moduleList || [];
+        this._moduleList.push(module);
+    }
+
+    clearModuleList() {
+        for (const module of this._moduleList) {
+            this._registry.removeModule(module.name, true);
+        }
+        this._moduleList = [];
+        //this._registry.clear();
     }
 
     /**
