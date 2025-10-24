@@ -153,7 +153,8 @@ class NodeTestHelper extends EventEmitter {
                     'complete': require(path.join(prefix, '@node-red/nodes/core/common/24-complete.js'))
                 }
 
-
+                // To store Plugin definitions
+                this._plugins = {};
             }
         } catch (ignored) {
             console.log(ignored);
@@ -235,12 +236,16 @@ class NodeTestHelper extends EventEmitter {
         };
 
         // mock out the runtime plugins api
+        const that = this
         const plugins = {
-            registerPlugin () {
-                return;
+            registerPlugin (_nodeSetId, id, plugin) {
+                that._plugins[id] = plugin;
+                if (typeof plugin.onadd === "function") {
+                    plugin.onadd();
+                }
             },
             getPlugin () {
-                return;
+                return that._plugins[id];
             },
             getPluginsByType () {
                 return [];
@@ -344,6 +349,10 @@ class NodeTestHelper extends EventEmitter {
      */
     getNode(id) {
         return this._redNodes.getNode(id);
+    }
+
+    getPlugin(id) {
+        return this._plugins[id];
     }
 
     clearFlows() {
