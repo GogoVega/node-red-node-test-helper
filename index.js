@@ -256,7 +256,7 @@ class NodeTestHelper extends EventEmitter {
         }
 
         // this._settings.logging = {console:{level:'off'}};
-        this._settings.available = function() { return false; }
+        this._settings.available = function() { return true; }
 
         const redNodes = this._redNodes;
         this._httpAdmin = express();
